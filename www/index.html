@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workout Tracker</title>
+<meta name="theme-color" content="#1F3D2B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Workout">
+
+<style>
+:root{--g:#1F3D2B;--sand:#E8DCC4;--pur:#8B5CF6;--purd:#6a3fd8;--card:#EFE5CF;--mut:#5d6b58;--line:rgba(31,61,43,.18)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--sand);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background:radial-gradient(ellipse 100% 55% at 50% 110%,rgba(139,92,246,.95),rgba(139,92,246,0) 72%),radial-gradient(ellipse 60% 30% at 100% 0%,rgba(139,92,246,.35),rgba(139,92,246,0) 70%),radial-gradient(rgba(232,220,196,.13) 1px,transparent 1.2px) 0 0/16px 16px,var(--g);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 12px max(80px,env(safe-area-inset-bottom))}
+h1{font:800 clamp(34px,9vw,52px)/1.02 "Arial Narrow",Impact,system-ui,sans-serif;margin:8px 0 6px;letter-spacing:-.5px}
+.sub{color:#cdbdf5;font-size:14px;margin-bottom:12px}
+nav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;padding:5px;position:sticky;top:8px;z-index:5;background:rgba(31,61,43,.82);backdrop-filter:blur(8px);border:1px solid rgba(232,220,196,.2);border-radius:999px}
+nav::-webkit-scrollbar{display:none}
+#nx{display:flex;justify-content:flex-end;gap:6px;margin-bottom:2px}
+#nx button{border:1px solid rgba(232,220,196,.4)!important}
+nav button,#nx button{flex:0 0 auto;min-height:40px;border:0;border-radius:999px;padding:8px 11px;transition:transform .12s,background .15s;background:transparent;color:var(--sand);font:600 13px inherit;cursor:pointer}
+nav button[aria-selected=true],#nx button[aria-selected=true]{background:var(--sand);color:var(--g)}
+nav button[aria-selected=true]::after{color:var(--purd)}
+nav button.done::after{content:" \2713";color:#b79bff}
+.hd{border-radius:16px;padding:16px;color:var(--sand);background:rgba(232,220,196,.1);border:1px solid rgba(232,220,196,.25);box-shadow:0 0 36px rgba(139,92,246,.35);margin:14px 0}
+.hd h2{margin:0;font-size:22px;letter-spacing:-.2px}
+.bar{height:8px;background:rgba(232,220,196,.25);border-radius:9px;margin:12px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pur);box-shadow:0 0 10px var(--pur);width:0;transition:width .25s;border-radius:9px}
+.ex,.card{background:var(--card);color:var(--g);border:1px solid rgba(232,220,196,.5);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 8px 24px rgba(106,63,216,.3)}
+.ex.fin{box-shadow:0 0 0 2px var(--pur),0 8px 24px rgba(106,63,216,.35)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.nm{font-weight:700;font-size:16px}
+.rp{font-weight:700;color:var(--purd);white-space:nowrap}
+.nt{color:var(--mut);font-size:13px;margin:2px 0 9px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.set{width:46px;height:46px;transition:transform .12s,background .15s;border-radius:50%;border:2px solid rgba(31,61,43,.35);background:transparent;color:var(--g);font:700 15px inherit;cursor:pointer}
+.set[aria-pressed=true]{background:var(--pur);border-color:var(--pur);color:#fff}
+.set.drop{border:2px dashed var(--g)}
+.set.drop[aria-pressed=true]{border:2px solid var(--pur)}
+.tag{display:inline-block;background:var(--g);color:var(--sand);border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;margin-right:4px}
+.wt{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mut)}
+.mini{min-width:34px;height:34px;border-radius:999px;border:1px solid rgba(31,61,43,.35);background:transparent;color:var(--g);font:700 14px inherit;cursor:pointer;padding:0 10px;transition:transform .12s,background .15s}
+.mini:hover{background:rgba(139,92,246,.15)}
+.mini.all{height:46px;font-size:12px}
+.set:active,.mini:active,.btn:active,.lk a:active,.gl button:active,nav button:active,#nx button:active{transform:scale(.93)}
+.set:hover{border-color:var(--pur)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.wt input{width:58px;text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#F7F0E0;color:var(--g);font:inherit}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.acts .btn:last-child{grid-column:1/-1;border-style:dashed;opacity:.85}
+.btn{border:1px solid #b79bff;background:rgba(139,92,246,.3);color:var(--sand);min-height:48px;padding:10px 16px;border-radius:999px;font:600 14px inherit;cursor:pointer;transition:transform .12s,background .15s,box-shadow .15s}
+.btn:hover{background:rgba(139,92,246,.5);box-shadow:0 0 18px rgba(139,92,246,.5)}
+.btn.warn[data-arm=y]{background:var(--pur);border-color:var(--pur);color:#fff}
+.card h3{margin:0 0 8px;font-size:17px}
+.card ul{margin:0;padding-left:20px}.card li{margin:5px 0}
+.card p{margin:6px 0}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+label.ck:last-child{border:0}
+label.ck input{width:20px;height:20px;margin-top:2px;accent-color:var(--pur)}
+label.ck b{display:block}label.ck span{color:var(--mut);font-size:13px}
+.tg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tg div{background:rgba(31,61,43,.08);border-radius:12px;padding:10px;text-align:center}
+.tg b{display:block;font-size:19px;color:var(--purd)}.tg span{font-size:12px;color:var(--mut)}
+.gl{display:flex;flex-wrap:wrap;gap:6px}
+.gl button{width:38px;height:44px;border-radius:8px 8px 14px 14px;border:2px solid rgba(31,61,43,.4);background:transparent;cursor:pointer;color:var(--g);font-weight:700}
+.gl button[aria-pressed=true]{background:var(--pur);border-color:var(--pur);color:#fff}
+.alert{box-shadow:0 0 0 2px var(--pur),0 8px 28px rgba(139,92,246,.45)}
+details{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--purd);font-size:13px;font-weight:600}
+.lk{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lk a{display:inline-flex;align-items:center;gap:6px;min-height:42px;background:var(--pur);color:#fff;text-decoration:none;border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:600;transition:transform .12s,box-shadow .15s}
+.lk a:hover{box-shadow:0 0 16px rgba(139,92,246,.6)}
+.lk a:last-child{background:transparent;color:var(--g);border:1px solid rgba(31,61,43,.45)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"\25B8";display:inline-block;margin-right:7px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details p{margin:6px 0 0;font-size:13.5px}
+#mot{margin-top:46px;text-align:center}
+.dot{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:rgba(232,220,196,.5);font:400 15px inherit;cursor:pointer;transition:color .2s}
+.dot:hover,.dot:focus-visible{color:#E8DCC4}
+.mp{text-align:left;margin-top:8px}
+.mp img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:12px;margin:8px 0;background:#e3d7bd}
+.mp textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:12px;background:#F7F0E0;color:var(--g);font:inherit;padding:10px;resize:vertical}
+.mp .btn{color:var(--g);background:rgba(139,92,246,.12);border-color:rgba(31,61,43,.35);min-height:42px;padding:8px 14px;display:inline-flex;align-items:center}
+.mp .btn:hover{background:rgba(139,92,246,.25)}
+.mp .row{margin-top:8px}
+.mp small{color:var(--mut)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
+</style></head><body><div class="wrap">
+<div id="nx" role="tablist" aria-label="Diet and guide"></div>
+<h1>WORKOUT TRACKER</h1>
+<div class="sub">Tap a set circle when you finish it. Progress saves on this device automatically.</div>
+<nav id="nav" role="tablist"></nav>
+<main id="main"></main>
+<footer id="mot"></footer>
+</div>
+<script>
+var D=[
+["Mon","Push (chest focus)","var(--hd)",[
+["Incline DB Press",4,"8-12","Main lift. Add weight when you hit 12 reps on all sets"],
+["Flat Machine / DB Press",3,"8-12","Controlled lowering, 2 s down"],
+["Seated Pec Fly (machine)",3,"10-15","Last set: drop set"],
+["Lateral Raise",3,"12-15","Last set: drop set"],
+["Rope Pushdown",3,"10-15","Last set: drop set"],
+["DB Overhead Triceps Extension",3,"10-15","Controlled reps"]]],
+["Tue","Pull + Core","var(--hd)",[
+["Lat Pulldown",4,"8-12","Pull elbows down, no swinging"],
+["DB Row (each arm)",3,"8-12","Controlled"],
+["Seated Cable Row",3,"10-12","Squeeze shoulder blades 1 s"],
+["Face Pull / Rear Delt",3,"12-15","Light weight, posture and rear shoulders"],
+["Shrugs",2,"10-15","Controlled"],
+["Hammer Curl",3,"10-15","Last set: drop set"],
+["Leg Raises",3,"12-15","Slow, no swinging. Lower back flat"],
+["Plank",3,"30-60 s","Add time each week"]]],
+["Wed","Legs A (quads)","var(--hd)",[
+["Leg Press",4,"10-15","Full control, do not lock knees"],
+["Goblet Squat",3,"8-12","Hold one DB at chest, chest up"],
+["Walking Lunge / Split Squat",3,"8-12 / leg","Hold a support if balance is low"],
+["Leg Extension",3,"12-15","Last set: drop set"],
+["Standing Calf Raise",3,"12-20","Last set: drop set"]]],
+["Thu","Shoulders & Arms + Core","var(--hd)",[
+["Seated DB Overhead Press",4,"8-12","Replaces Clean & Press"],
+["Lateral Raise",3,"12-15","Last set: drop set"],
+["Rear Delt Fly",3,"12-15","Last set: drop set"],
+["Bicep Curl",3,"10-15","Last set: drop set"],
+["Hammer Curl",2,"10-15","Controlled"],
+["Rope Pushdown",3,"10-15","Last set: drop set"],
+["Push-ups (chest finisher)",2,"To near failure","Second weekly chest hit"],
+["Cable / Reverse Crunch",3,"12-15","Exhale on the crunch"],
+["Plank",3,"30-60 s","Add time each week"]]],
+["Fri","Legs B (hamstrings & glutes)","var(--hd)",[
+["Romanian Deadlift (RDL)",4,"8-10","Technique first. Flat back, hinge at hips, no ego loading"],
+["Hamstring Curl",3,"10-15","Last set: drop set"],
+["Hip Thrust / Glute Bridge",3,"10-12","Pause 1 s at top"],
+["Leg Press (feet high)",3,"10-15","Controlled"],
+["Seated Calf Raise",3,"12-20","Last set: drop set"]]],
+["Sat","Rest day","var(--hd)",[
+["Recovery walk / stretching",0,"Optional","Full rest is fine. Sleep well"]]],
+["Sun","Cardio + Core","var(--hd)",[
+["Treadmill (incline walk or walk/jog)",0,"3-4 km","Steady pace, you can still talk"],
+["Rowing",0,"1.5-2 km","Steady pace"],
+["Cycling",0,"2 km","Steady pace. Total cardio about 40-50 min"],
+["Leg Raises",3,"12-15","Slow and controlled"],
+["Plank",3,"30-60 s","Add time each week"]]]
+];
+var MEALS=[["Pre-workout","Black coffee + 1-2 bananas"],["Breakfast","250 ml milk + 3 whole eggs + oats or 2 rotis"],
+["Lunch","Rice/rotis + dal + vegetables + 100 g curd + 2-3 eggs"],["Post-workout snack","1 scoop whey (or 100 g paneer / 1 cup roasted chana) + a fruit"],
+["Dinner","1-2 rotis or 1/2 cup rice + vegetables + 150-200 g chicken (cooked)"],["Walks after meals","10-15 min after each meal"],["Sleep 7-9 hours","Tonight"]];
+var SAFE=[
+["How to use this plan",["5 lifting days, 1 cardio day, 1 rest day (Saturday).","Train every set with 1-2 reps left in the tank, not to total failure, except the final drop set.","Write down your weights. When you hit the top of the rep range on every set, add the smallest weight jump next session. That is how you grow.","Rest 2-3 min after big lifts and 60-90 s after isolation moves."]],
+["Drop sets explained",["Orange circles in the tracker mark the last set where a drop set is planned.","Do your normal last set to the rep range, then immediately reduce the weight by about 20-30% and keep going with controlled reps until the muscle is tired. That is the drop set.","Do drop sets only where marked, never on heavy compound lifts such as presses, rows, squats or deadlifts.","Use the same form on the lighter weight. If form breaks down, stop."]],
+["Core and cardio",["Core is trained 3 days a week (Tue, Thu, Sun) with slow reps instead of 100 rushed leg raises. Split any high-rep work into manageable sets.","Abs become visible mainly through fat loss, so keep the diet on track.","Sunday cardio: treadmill 3-4 km, rowing 1.5-2 km, cycling 2 km at a sustainable pace, about 40-50 min total.","Complete cardio at a pace where you can still talk."]],
+["Why these numbers",["At 91 kg, 165 cm, age 18 and training 5-6 days a week you burn roughly 2,800-2,900 kcal per day.","A deficit of about 500 kcal gives steady fat loss of about 0.5-0.8 kg per week without losing muscle.","Protein of 1.6-1.8 g per kg body weight keeps and builds muscle while cutting. These are estimates, so adjust using the weekly check on the Diet tab."]],
+["What changed from the old plan",["Protein target fixed to your 91 kg (old example used 70 kg).","Legs now trained twice a week (quads Wed, hamstrings and glutes Fri). Chest gets a second hit on Thursday with push-ups.","Most lifts raised to 3 sets for more muscle-building volume.","Clean & Press replaced by Seated DB Overhead Press. RDL reduced to 3-4 sets of 8-10 with form first.","Vague Quad Exercise and single-leg squat replaced with leg press, goblet squat, lunges and leg extensions.","Daily 100 leg raises replaced with 3 core sessions a week.","Drop sets kept only on the last set of isolation exercises. Sunday cardio trimmed."]],
+["Optional supplements",["Not required. Whey protein only helps you reach your protein target.","Creatine monohydrate 3-5 g daily is well researched for strength and muscle. Skip it with any kidney issue and ask a doctor if unsure.","Avoid fat burners and mass gainers."]],
+["Before you lift",["Warm up 5-8 min: easy cardio plus 1-2 light sets of your first exercise.","Choose loads you can control safely. Train with 1-2 reps left in the tank, not to total failure.","Rest 2-3 min after big lifts (presses, rows, leg press, RDL) and 60-90 s after isolation moves."]],
+["Form and progress",["Add reps first, then weight, never at the cost of form.","When you hit the top of the rep range on every set, add the smallest weight jump next session.","Drop sets only on the last set where marked: cut weight 20-30% and continue with control. Never on heavy compound lifts.","Romanian deadlift: flat back, hinge at the hips, stop at a hamstring stretch. Keep it moderate until your form is solid.","Clean & Press was replaced by the Seated DB Overhead Press because it is technical. Add it back later with a coach checking form."]],
+["Stop and get help",["Stop or change any movement that causes sharp or unusual pain, especially in knees, lower back or shoulders.","See a doctor before starting if you have any health condition or pain.","Creatine (optional, 3-5 g/day): skip it with any kidney issue and ask a doctor if unsure. Avoid fat burners and mass gainers."]],
+["Recovery",["Saturday is the planned rest day.","Sleep 7-9 hours. This is when you build muscle.","This is a general plan. Adjust food and training volume to your recovery, schedule and any medical conditions."]]];
+var CUE={"Incline DB Press":"Bench at about 30 degrees. Shoulder blades pulled back. Lower the dumbbells slowly to chest level, press up.",
+"Flat Machine / DB Press":"Feet flat, shoulder blades back. Lower for 2 seconds, press up without locking elbows hard.",
+"Seated Pec Fly (machine)":"Keep a slight bend in the elbows and squeeze the chest at the middle. Do not let the weights slam back.",
+"Lateral Raise":"Raise to shoulder height with a slight elbow bend. No swinging or shrugging.",
+"Rope Pushdown":"Elbows pinned to your sides. Push down and spread the rope at the bottom.",
+"DB Overhead Triceps Extension":"Elbows point forward, upper arms still. Lower behind your head and extend.",
+"Lat Pulldown":"Lean back slightly, pull the bar to upper chest, elbows down. No swinging.",
+"DB Row (each arm)":"Flat back, pull the dumbbell toward your hip, pause, lower with control.",
+"Seated Cable Row":"Sit tall, pull the handle to your belly, squeeze shoulder blades for 1 second.",
+"Face Pull / Rear Delt":"Cable at face height. Pull the rope toward your forehead, elbows high. Use a light weight.",
+"Shrugs":"Lift shoulders straight up toward your ears, hold a moment, lower slowly. No rolling.",
+"Hammer Curl":"Palms face each other. Elbows stay at your sides, no body swing.",
+"Bicep Curl":"Elbows at your sides. Curl up, squeeze, lower slowly.",
+"Leg Raises":"Lie flat with your lower back pressed down. Raise legs, lower slowly. Do not swing. Split into manageable sets rather than rushing.",
+"Plank":"Forearms down, body in a straight line, tight stomach, do not sag. Add a few seconds each week.",
+"Leg Press":"Feet shoulder-width. Lower until knees are about 90 degrees. Do not lock knees at the top.",
+"Goblet Squat":"Hold one dumbbell at your chest. Chest up, sit down between your knees, drive up through your heels.",
+"Walking Lunge / Split Squat":"Long step, torso upright, lower the back knee toward the floor. Hold a support if balance is low.",
+"Leg Extension":"Straighten the legs and squeeze the quads at the top. Lower slowly.",
+"Standing Calf Raise":"Rise high onto your toes, pause, lower to a full stretch.",
+"Seated DB Overhead Press":"Back against the pad, ribs down. Press straight up from shoulder height. Replaces Clean & Press, which is technical.",
+"Rear Delt Fly":"Bend forward with a flat back, raise arms out to the sides, squeeze the rear shoulders.",
+"Push-ups (chest finisher)":"Straight body line, chest to just above the floor. Go to near failure. Do them on your knees if needed.",
+"Cable / Reverse Crunch":"Curl your ribs toward your hips and exhale at the top. Do not pull with your arms.",
+"Romanian Deadlift (RDL)":"Knees slightly bent, push hips back, weights slide down the thighs. Flat back. Stop at a hamstring stretch. Heavy but controlled, never rounded.",
+"Hamstring Curl":"Curl the heels toward your glutes, squeeze, lower slowly.",
+"Hip Thrust / Glute Bridge":"Upper back on a bench, drive hips up, squeeze glutes and pause 1 second at the top.",
+"Leg Press (feet high)":"Feet high on the platform to hit hamstrings and glutes. Controlled depth.",
+"Seated Calf Raise":"Rise high, pause at the top, full stretch at the bottom.",
+"Treadmill (incline walk or walk/jog)":"Steady pace you can talk at. Start with an incline walk and add jogging gradually.",
+"Rowing":"Push with the legs first, then lean back, then pull the arms. Steady pace.",
+"Cycling":"Steady pace, moderate resistance, you can still talk.",
+"Recovery walk / stretching":"Full rest. Light movement is optional."};
+var TG=[["2,300-2,400","calories / day"],["140-165 g","protein / day"],["60-70 g","fat / day"],["250-280 g","carbs / day"]];
+var ADJ=["Weigh yourself 3 mornings a week and use the weekly average. Measure waist weekly, photo every 2 weeks.","Losing 0.5-0.8 kg a week: change nothing.","Losing under 0.25 kg a week for 3 weeks: cut about 150 kcal.","Losing over 1 kg a week or lifts dropping: add about 150-200 kcal."];
+
+var KEY="workout-tracker-v1",S={};
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var tab=0;try{tab=+(sessionStorage.getItem("wt-tab")||0)}catch(e){}
+var nav=document.getElementById("nav"),main=document.getElementById("main");
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function st(k){return S[k]||(S[k]={s:[],w:""})}
+function dayStat(i){var t=0,d=0;D[i][3].forEach(function(x,j){var s=st(i+"-"+j);if(x[1]){t+=x[1];d+=s.s.filter(Boolean).length}else{t++;d+=s.s[0]?1:0}});return[d,t]}
+function nv(){nav.innerHTML="";var nd=nav,nx=document.getElementById("nx");nx.innerHTML="";
+D.forEach(function(d,i){var b=el("button","",d[0]);var s=dayStat(i);b.style.setProperty("--c",d[2]);b.setAttribute("role","tab");b.setAttribute("aria-selected",tab==i);if(s[1]&&s[0]==s[1])b.className="done";b.onclick=function(){go(i)};nd.appendChild(b)});
+[["Diet",7],["Guide",8]].forEach(function(x){var b=el("button","",x[0]);b.style.setProperty("--c","var(--hd)");b.setAttribute("role","tab");b.setAttribute("aria-selected",tab==x[1]);b.onclick=function(){go(x[1])};nx.appendChild(b)})}
+function go(i){tab=i;try{sessionStorage.setItem("wt-tab",i)}catch(e){}render()}
+function armBtn(txt,fn){var b=el("button","btn warn",txt);b.onclick=function(){if(b.dataset.arm=="y"){fn()}else{b.dataset.arm="y";b.textContent="Tap again to confirm";setTimeout(function(){b.dataset.arm="";b.textContent=txt},3500)}};return b}
+function render(){nv();main.innerHTML="";
+var sel=document.querySelector("nav [aria-selected=true]"),nd0=nav;if(sel)nd0.scrollLeft=sel.offsetLeft-nd0.clientWidth/2+sel.clientWidth/2;
+if(tab<7)day(tab);else if(tab==7)diet();else safety();window.scrollTo(0,0)}
+function day(i){var d=D[i],s=dayStat(i);var h=el("div","hd");h.style.setProperty("--c",d[2]);
+h.innerHTML="<h2>"+d[0]+" - "+d[1]+"</h2><div class='bar'><i style='width:"+(s[1]?s[0]/s[1]*100:0)+"%'></i></div><small>"+s[0]+" of "+s[1]+" done</small>";main.appendChild(h);
+d[3].forEach(function(x,j){var k=i+"-"+j,o=st(k),c=el("div","ex");c.style.setProperty("--c",d[2]);
+var n=x[1]||1,full=true;for(var q=0;q<n;q++)if(!o.s[q])full=false;if(full)c.className="ex fin";
+var dr=x[3].indexOf("drop set")>-1;
+c.innerHTML="<div class='top'><span class='nm'>"+x[0]+"</span><span class='rp'>"+x[2]+"</span></div><div class='nt'>"+(dr?"<span class='tag'>DROP SET</span> Last set: after your final rep, cut the weight 20-30% and keep going with control.":x[3])+"</div>";
+var r=el("div","row");
+for(var q=0;q<n;q++)(function(q){var b=el("button","set",o.s[q]?(x[1]?"\u2713":"\u2713 Done"):(x[1]?q+1:"Done"));if(!x[1]){b.style.width="auto";b.style.borderRadius="21px";b.style.padding="0 16px"}
+if(dr&&x[1]&&q==n-1)b.className="set drop";b.setAttribute("aria-pressed",!!o.s[q]);b.setAttribute("aria-label",x[0]+(x[1]?" set "+(q+1):""));b.onclick=function(){o.s[q]=!o.s[q];save();render2(i)};r.appendChild(b)})(q);
+if(n>1){var al=el("button","mini all",full?"Clear":"All");al.setAttribute("aria-label",(full?"Clear all sets for ":"Mark all sets done for ")+x[0]);al.onclick=function(){for(var z=0;z<n;z++)o.s[z]=!full;save();render2(i)};r.appendChild(al)}
+if(x[1]&&!/Plank|Raises|Crunch|Push-ups/.test(x[0])){var w=el("div","wt","<button class='mini' aria-label='Decrease weight'>\u2212</button><input type='number' inputmode='decimal' min='0' step='0.5' value='"+(o.w||"")+"' aria-label='Weight in kg for "+x[0]+"'><button class='mini' aria-label='Increase weight'>+</button>kg");
+var wi=w.children[1];wi.oninput=function(e){o.w=e.target.value;save()};
+w.children[0].onclick=function(){wi.value=o.w=String(Math.max(0,(parseFloat(wi.value)||0)-2.5));save()};
+w.children[2].onclick=function(){wi.value=o.w=String((parseFloat(wi.value)||0)+2.5);save()};r.appendChild(w)}
+c.appendChild(r);if(CUE[x[0]]){var q=encodeURIComponent(x[0].replace(/\(.*?\)/g,"").replace("/"," or ").replace("&","and").trim());
+c.appendChild(el("details","","<summary>How to do it</summary><p>"+CUE[x[0]]+"</p><div class='lk'><a href='https://www.youtube.com/results?search_query="+q+"+proper+form+tutorial' target='_blank' rel='noopener'>\u25B6 Watch video</a><a href='https://www.google.com/search?tbm=isch&q="+q+"+exercise+form+gif' target='_blank' rel='noopener'>\u25A3 Photos and GIFs</a></div>"))}main.appendChild(c)});
+var a=el("div","acts");a.appendChild(armBtn("Reset this day",function(){d[3].forEach(function(x,j){st(i+"-"+j).s=[]});save();render()}));
+a.appendChild(armBtn("Reset whole week",function(){Object.keys(S).forEach(function(k){if(S[k].s)S[k].s=[]});save();render()}));
+a.appendChild(armBtn("Erase everything incl. weights",function(){S={};save();render()}));main.appendChild(a)}
+function render2(i){var y=window.scrollY;render();window.scrollTo(0,y)}
+function diet(){var h=el("div","hd");h.style.setProperty("--c","var(--hd)");h.innerHTML="<h2>Diet and daily targets</h2><small>Tick items as you go. Reset each morning.</small>";main.appendChild(h);
+var c=el("div","card","<h3>Daily targets</h3>");var g=el("div","tg");TG.forEach(function(t){g.innerHTML+="<div><b>"+t[0]+"</b><span>"+t[1]+"</span></div>"});c.appendChild(g);
+c.appendChild(el("p","","<span style='color:var(--mut);font-size:13px'>Estimates for 91 kg, 165 cm, age 18: a deficit of about 500 kcal for steady fat loss while keeping muscle.</span>"));main.appendChild(c);
+var m=el("div","card","<h3>Today's meals</h3>");var dm=S.diet||(S.diet={m:[],water:0});
+MEALS.forEach(function(x,j){var l=el("label","ck","<input type='checkbox'><div><b>"+x[0]+"</b><span>"+x[1]+"</span></div>");var cb=l.firstChild;cb.checked=!!dm.m[j];cb.onchange=function(){dm.m[j]=cb.checked;save()};m.appendChild(l)});main.appendChild(m);
+var w=el("div","card","<h3>Water (each glass = 250 ml, goal 12)</h3>");var gl=el("div","gl");
+for(var q=0;q<12;q++)(function(q){var b=el("button","",q+1);b.setAttribute("aria-pressed",dm.water>q);b.onclick=function(){dm.water=(dm.water==q+1)?q:q+1;save();var y=window.scrollY;render();window.scrollTo(0,y)};gl.appendChild(b)})(q);w.appendChild(gl);main.appendChild(w);
+var hb=el("div","card","<h3>Daily habits</h3><ul><li>Hydration: about 3 L water through the day, more if you sweat a lot.</li><li>Activity: 10-15 min walk after meals, aiming for 8,000-10,000 steps a day.</li><li>Food quality: limit sugar, fried food and sweet drinks.</li><li>Flexible meal: 1 per week, not a full cheat day.</li><li>Protein examples: 3 eggs, 250 ml milk, 150-200 g cooked chicken, whey, paneer and dal all count toward 140-165 g.</li></ul>");main.appendChild(hb);
+var a=el("div","card","<h3>Track and adjust</h3><ul>"+ADJ.map(function(t){return"<li>"+t+"</li>"}).join("")+"</ul>");main.appendChild(a);
+var ac=el("div","acts");ac.appendChild(armBtn("Reset today's diet",function(){S.diet={m:[],water:0};save();render()}));main.appendChild(ac)}
+function safety(){var h=el("div","hd");h.style.setProperty("--c","var(--hd)");h.innerHTML="<h2>Guide and cautions</h2><small>Everything from the plan. Read before your first session.</small>";main.appendChild(h);
+SAFE.forEach(function(x,i){main.appendChild(el("div","card"+(x[0]=="Stop and get help"?" alert":""),"<h3>"+x[0]+"</h3><ul>"+x[1].map(function(t){return"<li>"+t+"</li>"}).join("")+"</ul>"))})}
+var MK="workout-tracker-mot",M={img:"",why:""},motOpen=false;
+try{M=JSON.parse(localStorage.getItem(MK))||M}catch(e){}
+function msave(){try{localStorage.setItem(MK,JSON.stringify(M));return true}catch(e){return false}}
+function mot(){var m=document.getElementById("mot");m.innerHTML="";
+var d=el("button","dot","\u2665");d.setAttribute("aria-label","Motivation");d.setAttribute("aria-expanded",motOpen);d.onclick=function(){motOpen=!motOpen;mot();if(motOpen)m.scrollIntoView({behavior:"smooth",block:"end"})};m.appendChild(d);
+if(!motOpen)return;
+var c=el("div","card mp","<h3>My why</h3>");
+if(M.img){var im=el("img");im.src=M.img;im.alt="My motivation";c.appendChild(im)}
+else c.appendChild(el("p","","<small>Add a picture that keeps you going: a goal physique, a person, a place, a reminder.</small>"));
+var ta=el("textarea");ta.placeholder="Write why you are doing this...";ta.value=M.why||"";ta.setAttribute("aria-label","My why");ta.oninput=function(){M.why=ta.value;msave()};c.appendChild(ta);
+var msg=el("small");var r=el("div","row");
+var inp=el("input");inp.type="file";inp.accept="image/*";inp.hidden=true;
+inp.onchange=function(){var f=inp.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var i=new Image();i.onload=function(){var k=Math.min(1,1000/Math.max(i.width,i.height)),cv=document.createElement("canvas");cv.width=Math.round(i.width*k);cv.height=Math.round(i.height*k);cv.getContext("2d").drawImage(i,0,0,cv.width,cv.height);var old=M.img;M.img=cv.toDataURL("image/jpeg",.85);if(msave())mot();else{M.img=old;msg.textContent="Image too large to save. Try a smaller one."}};i.onerror=function(){msg.textContent="That file could not be read as an image."};i.src=fr.result};fr.readAsDataURL(f)};
+var add=el("button","btn",M.img?"Change image":"Add image");add.onclick=function(){inp.click()};r.appendChild(add);r.appendChild(inp);
+if(M.img){var rm=el("button","btn","Remove image");rm.onclick=function(){M.img="";msave();mot()};r.appendChild(rm)}
+var hd=el("button","btn","Hide");hd.onclick=function(){motOpen=false;mot()};r.appendChild(hd);
+c.appendChild(r);c.appendChild(msg);m.appendChild(c)}
+render();mot();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script></body></html>
